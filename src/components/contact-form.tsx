@@ -1,8 +1,11 @@
 "use client";
 
 import { Check, Clipboard, MessageCircle, Send } from "lucide-react";
-import { FormEvent, useMemo, useState } from "react";
+import Link from "next/link";
+import { type FormEvent, useRef, useState } from "react";
 import { getWhatsappHref } from "@/data/site";
+import { trackEvent } from "@/lib/analytics";
+import { enquiryAttribution, getProjectDefaults } from "@/lib/website-enquiry";
 
 type FormState = {
   name: string;
@@ -35,6 +38,7 @@ const budgetOptions = [
   "$100K-$200K",
   "$200K-$400K",
   "Above $400K",
+  "Still budgeting",
 ];
 
 function buildMessage(values: FormState) {
@@ -54,25 +58,66 @@ function buildMessage(values: FormState) {
   ].join("\n");
 }
 
-export function ContactForm() {
-  const [values, setValues] = useState<FormState>(initialState);
-  const [message, setMessage] = useState(buildMessage(initialState));
+export function ContactForm({ project }: { project?: string }) {
+  const [values, setValues] = useState<FormState>(() => ({ ...initialState, ...getProjectDefaults(project) }));
+  const [phase, setPhase] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [notice, setNotice] = useState("");
   const [copied, setCopied] = useState(false);
-  const whatsappHref = useMemo(() => getWhatsappHref(message), [message]);
+  const requestId = useRef<string | null>(null);
+  const saving = phase === "saving";
+  const saved = phase === "saved";
 
   function updateValue(name: keyof FormState, value: string) {
     setValues((current) => ({ ...current, [name]: value }));
+    requestId.current = null;
     setCopied(false);
+    if (phase === "error") {
+      setNotice("");
+      setPhase("idle");
+    }
   }
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setMessage(buildMessage(values));
+    if (saving || saved) return;
+
+    const website = new FormData(event.currentTarget).get("website");
+    requestId.current ??= crypto.randomUUID();
+    setPhase("saving");
+    setNotice("");
+
+    let countLead = false;
+    try {
+      const response = await fetch("/api/website-enquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...values, requestId: requestId.current, attribution: enquiryAttribution(), website }),
+      });
+      const data = await response.json();
+      if ((response.status === 201 || response.status === 200) && data?.saved === true) {
+        countLead = response.status === 201 && data.duplicate === false && data.test === false;
+        setPhase("saved");
+        setNotice("Enquiry received. Our team will review your project details and get in touch.");
+      } else {
+        setPhase("error");
+        setNotice(response.status === 400
+          ? "Check your contact number and required project details, then try again."
+          : "We couldn’t confirm your enquiry was saved. Try again or continue on WhatsApp.");
+      }
+    } catch {
+      setPhase("error");
+      setNotice("We couldn’t confirm your enquiry was saved. Try again or continue on WhatsApp.");
+    }
+    if (countLead) trackEvent("generate_lead", { location: "contact_form", event_source: "website_enquiry" });
   }
 
   async function copyMessage() {
-    await navigator.clipboard.writeText(message);
-    setCopied(true);
+    try {
+      await navigator.clipboard.writeText(buildMessage(values));
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
   }
 
   return (
@@ -80,25 +125,30 @@ export function ContactForm() {
       className="scroll-mt-28 rounded-lg border border-[var(--limm-line)] bg-[var(--limm-paper)] p-5 shadow-[var(--limm-shadow-soft)] md:scroll-mt-32 md:p-8"
       id="project-review"
       onSubmit={onSubmit}
+      method="post"
+      action="/api/website-enquiry"
+      aria-busy={saving}
     >
       <div className="mb-6 border-b border-[var(--limm-line)] pb-6">
         <p className="text-sm font-semibold text-[var(--limm-clay)]">
           Initial project review form
         </p>
         <h2 className="mt-2 text-2xl font-semibold leading-tight text-[var(--limm-ink)]">
-          Prepare a WhatsApp enquiry with the key project details.
+          Tell us about your renovation project.
         </h2>
         <p className="mt-3 text-sm leading-6 text-[var(--limm-muted)]">
-          Fill what you know now. The generated message can be sent directly to
-          LIMM Works through WhatsApp.
+          Share your project details and a contact number so our team can follow up.
         </p>
       </div>
-      <div className="grid gap-4 md:grid-cols-2 md:gap-5">
+      <fieldset disabled={saving || saved} className="grid gap-4 disabled:opacity-80 md:grid-cols-2 md:gap-5">
         <label className="grid gap-2 text-sm font-medium text-[var(--limm-ink)]">
           Name
           <input
             className={fieldClass}
             name="name"
+            autoComplete="name"
+            maxLength={80}
+            required
             onChange={(event) => updateValue("name", event.target.value)}
             value={values.name}
           />
@@ -108,6 +158,10 @@ export function ContactForm() {
           <input
             className={fieldClass}
             name="contactNumber"
+            type="tel"
+            autoComplete="tel"
+            maxLength={35}
+            required
             onChange={(event) => updateValue("contactNumber", event.target.value)}
             value={values.contactNumber}
           />
@@ -117,6 +171,7 @@ export function ContactForm() {
           <select
             className={fieldClass}
             name="propertyType"
+            required
             onChange={(event) => updateValue("propertyType", event.target.value)}
             value={values.propertyType}
           >
@@ -133,6 +188,7 @@ export function ContactForm() {
           <select
             className={fieldClass}
             name="renovationType"
+            required
             onChange={(event) => updateValue("renovationType", event.target.value)}
             value={values.renovationType}
           >
@@ -148,10 +204,11 @@ export function ContactForm() {
           </select>
         </label>
         <label className="grid gap-2 text-sm font-medium text-[var(--limm-ink)] md:col-span-2">
-          Property Address / Estate Area
+          Property Address / Estate Area (optional)
           <input
             className={fieldClass}
             name="address"
+            maxLength={150}
             onChange={(event) => updateValue("address", event.target.value)}
             value={values.address}
           />
@@ -161,6 +218,7 @@ export function ContactForm() {
           <select
             className={fieldClass}
             name="budget"
+            required
             onChange={(event) => updateValue("budget", event.target.value)}
             value={values.budget}
           >
@@ -175,6 +233,9 @@ export function ContactForm() {
           <input
             className={fieldClass}
             name="timeline"
+            maxLength={120}
+            placeholder="E.g. after key collection in January"
+            required
             onChange={(event) => updateValue("timeline", event.target.value)}
             value={values.timeline}
           />
@@ -184,16 +245,18 @@ export function ContactForm() {
           <textarea
             className={`${fieldClass} min-h-32 resize-y`}
             name="scope"
+            maxLength={1000}
+            required
             onChange={(event) => updateValue("scope", event.target.value)}
             value={values.scope}
           />
         </label>
-      </div>
-      <div className="mt-6 rounded-lg border border-[var(--limm-gold-soft)] bg-white p-4 text-sm leading-6 text-[var(--limm-muted)]">
-        Attach floor plans and site photos in WhatsApp after generating the
-        enquiry text. Clear photos of existing conditions are useful for the
-        first review.
-      </div>
+        <input name="website" type="text" hidden tabIndex={-1} autoComplete="off" />
+      </fieldset>
+      <p className="mt-5 text-sm leading-6 text-[var(--limm-muted)]">
+        By submitting, you agree that LIMM Works may contact you about this enquiry.{" "}
+        <Link className="underline" href="/privacy-policy">Privacy policy</Link>
+      </p>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <button
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[var(--limm-brass)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--limm-clay)]"
@@ -201,37 +264,37 @@ export function ContactForm() {
           data-analytics-label="Start Project Review"
           data-analytics-location="contact_form"
           type="submit"
+          disabled={saving || saved}
         >
           <Send aria-hidden="true" size={18} />
-          Start Project Review
+          {saving ? "Saving enquiry…" : saved ? "Enquiry received" : "Submit enquiry"}
         </button>
-        <button
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-[var(--limm-line)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--limm-ink)] transition hover:border-[var(--limm-brass)]"
-          onClick={copyMessage}
-          type="button"
-        >
-          {copied ? <Check aria-hidden="true" size={18} /> : <Clipboard aria-hidden="true" size={18} />}
-          {copied ? "Copied" : "Copy Enquiry Text"}
-        </button>
-        <a
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[var(--limm-ink)] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_14px_30px_rgba(31,38,31,0.18)] transition hover:bg-[var(--limm-olive)]"
-          data-analytics-event="contact_form_whatsapp_click"
-          data-analytics-label="WhatsApp LIMM Works"
-          data-analytics-location="contact_form"
-          href={whatsappHref}
-        >
-          <MessageCircle aria-hidden="true" size={18} />
-          WhatsApp LIMM Works
-        </a>
+        {(saved || phase === "error") && (
+          <>
+            <button
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-[var(--limm-line)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--limm-ink)] transition hover:border-[var(--limm-brass)]"
+              onClick={copyMessage}
+              type="button"
+            >
+              {copied ? <Check aria-hidden="true" size={18} /> : <Clipboard aria-hidden="true" size={18} />}
+              {copied ? "Copied" : "Copy project details"}
+            </button>
+            <a
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[var(--limm-ink)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--limm-olive)]"
+              data-analytics-event="contact_form_whatsapp_click"
+              data-analytics-label="Continue on WhatsApp"
+              data-analytics-location="contact_form"
+              href={getWhatsappHref(saved ? "Hello LIMM Works, I submitted a website enquiry and can share my floor plan and site photos here." : undefined)}
+            >
+              <MessageCircle aria-hidden="true" size={18} />
+              Continue on WhatsApp
+            </a>
+          </>
+        )}
       </div>
-      <label className="mt-6 grid gap-2 text-sm font-medium text-[var(--limm-ink)]">
-        Generated Enquiry Text
-        <textarea
-          className={`${fieldClass} min-h-52 bg-white font-mono text-xs leading-5`}
-          onChange={(event) => setMessage(event.target.value)}
-          value={message}
-        />
-      </label>
+      <p role={phase === "error" ? "alert" : "status"} className="mt-4 text-sm font-medium text-[var(--limm-ink)]">
+        {notice}
+      </p>
     </form>
   );
 }

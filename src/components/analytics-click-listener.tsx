@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { enquiryAttribution } from "@/lib/website-enquiry";
 import {
   type AnalyticsEventName,
   type AnalyticsEventParams,
@@ -62,6 +63,8 @@ function getParams(target: HTMLElement): AnalyticsEventParams {
 
 export function AnalyticsClickListener() {
   useEffect(() => {
+    enquiryAttribution();
+
     function onClick(event: MouseEvent) {
       const target = getTrackingTarget(event.target);
 

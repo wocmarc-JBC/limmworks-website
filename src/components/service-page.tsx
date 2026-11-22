@@ -10,6 +10,7 @@ import { MotionSection } from "@/components/motion-section";
 import { PageHero } from "@/components/page-hero";
 import { SectionHeader } from "@/components/section-header";
 import type { Service } from "@/data/services";
+import { projectReviewHref } from "@/lib/website-enquiry";
 import {
   breadcrumbSchema,
   faqSchema,
@@ -97,6 +98,7 @@ export function ServicePage({ service }: { service: Service }) {
       />
       <PageHero
         body={service.summary}
+        ctaHref={projectReviewHref(service.slug)}
         eyebrow={service.eyebrow}
         image={service.image}
         imageAlt={service.imageAlt}
@@ -236,9 +238,9 @@ export function ServicePage({ service }: { service: Service }) {
               Review {service.title} with the right project context.
             </h2>
             <p className="mt-4 text-sm leading-6 text-white/74 md:text-base">
-              Use gallery references and Owner&apos;s Notes to prepare a clearer
-              first message, then send LIMM your floor plan, site photos and
-              rough scope through WhatsApp.
+              Use gallery references and Owner&apos;s Notes to prepare your
+              project details. You can share floor plans and site photos during
+              the initial review.
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
@@ -257,7 +259,7 @@ export function ServicePage({ service }: { service: Service }) {
               Owner&apos;s Notes
             </ButtonLink>
             <ButtonLink
-              href="/contact"
+              href={projectReviewHref(service.slug)}
               icon={<Send aria-hidden="true" size={18} />}
               trackingEvent="start_project_review_click"
               trackingLabel="Send Details"

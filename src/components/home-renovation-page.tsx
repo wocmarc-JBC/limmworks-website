@@ -5,6 +5,7 @@ import { CtaBand } from "@/components/cta-band";
 import { FaqList } from "@/components/faq-list";
 import { JsonLd } from "@/components/json-ld";
 import { PageHero } from "@/components/page-hero";
+import { projectReviewHref } from "@/lib/website-enquiry";
 import { projectPath, projects } from "@/data/projects";
 import type { HomeownerGuide, Service } from "@/data/services";
 import { absoluteUrl } from "@/data/site";
@@ -48,6 +49,7 @@ export function HomeRenovationPage({
         ],
       }} />
       <PageHero
+        ctaHref={projectReviewHref(service.slug)}
         body={service.summary}
         eyebrow={service.eyebrow}
         image={service.image}

@@ -16,7 +16,14 @@ export const metadata: Metadata = buildMetadata({
   path: "/contact",
 });
 
-export default function ContactPage() {
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ project?: string | string[] }>;
+}) {
+  const { project: requestedProject } = await searchParams;
+  const project = typeof requestedProject === "string" ? requestedProject : undefined;
+
   return (
     <>
       <JsonLd
@@ -116,7 +123,7 @@ export default function ContactPage() {
               </div>
             </div>
           </div>
-          <ContactForm />
+          <ContactForm key={project} project={project} />
         </div>
       </section>
     </>

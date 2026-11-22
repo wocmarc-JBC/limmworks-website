@@ -5,6 +5,7 @@ export const analyticsEvents = [
   "send_floor_plan_cta_click",
   "email_click",
   "phone_click",
+  "generate_lead",
 ] as const;
 
 export type AnalyticsEventName = (typeof analyticsEvents)[number];
@@ -24,9 +25,6 @@ declare global {
   }
 }
 
-const googleAdsConversionId = process.env.NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_ID;
-const googleAdsLeadLabel = process.env.NEXT_PUBLIC_GOOGLE_ADS_LEAD_LABEL;
-
 const allowedParamKeys = [
   "location",
   "page_path",
@@ -34,10 +32,6 @@ const allowedParamKeys = [
   "service_slug",
   "event_source",
 ] as const;
-
-function isGoogleAdsConversionId(value: string | undefined) {
-  return Boolean(value && /^AW-\d+$/i.test(value));
-}
 
 export function isAnalyticsEventName(value: string): value is AnalyticsEventName {
   return analyticsEvents.includes(value as AnalyticsEventName);
@@ -72,6 +66,11 @@ export function trackEvent(eventName: AnalyticsEventName, params: AnalyticsEvent
 
   const safeParams = buildSafeParams(params);
 
+  if (eventName === "generate_lead" && typeof window.gtag === "function") {
+    window.gtag("event", eventName, safeParams);
+    return;
+  }
+
   if (Array.isArray(window.dataLayer)) {
     window.dataLayer.push({
       event: eventName,
@@ -81,15 +80,5 @@ export function trackEvent(eventName: AnalyticsEventName, params: AnalyticsEvent
 
   if (typeof window.gtag === "function") {
     window.gtag("event", eventName, safeParams);
-
-    if (
-      eventName === "contact_form_whatsapp_click" &&
-      isGoogleAdsConversionId(googleAdsConversionId) &&
-      googleAdsLeadLabel
-    ) {
-      window.gtag("event", "conversion", {
-        send_to: `${googleAdsConversionId}/${googleAdsLeadLabel}`,
-      });
-    }
   }
 }
