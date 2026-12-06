@@ -8,7 +8,7 @@ import { PageHero } from "@/components/page-hero";
 import { projectReviewHref } from "@/lib/website-enquiry";
 import { projectPath, projects } from "@/data/projects";
 import type { HomeownerGuide, Service } from "@/data/services";
-import { absoluteUrl } from "@/data/site";
+import { absoluteUrl, getWhatsappHref } from "@/data/site";
 import { breadcrumbSchema, serviceSchema, webPageSchema } from "@/lib/schema";
 
 export function HomeRenovationPage({
@@ -21,6 +21,17 @@ export function HomeRenovationPage({
   imagePosition?: string;
 }) {
   const project = projects.find((item) => item.servicePath === service.path);
+  const isCondo = service.slug === "condo-renovation";
+  const secondaryAction = isCondo
+    ? {
+        href: getWhatsappHref("Hello LIMM Works, I'd like a quote for my condo renovation."),
+        label: "WhatsApp Us",
+        isWhatsApp: true,
+      }
+    : project && { href: "#completed-work", label: "See completed work" };
+  const featuredProject = isCondo && project
+    ? { href: projectPath(project.slug), title: project.title, image: project.image }
+    : undefined;
   const questions = [...service.faqs, ...service.answers];
   const serviceEntity = serviceSchema(service);
   const breadcrumbId = absoluteUrl(service.path) + "#breadcrumbs";
@@ -50,6 +61,7 @@ export function HomeRenovationPage({
       }} />
       <PageHero
         ctaHref={projectReviewHref(service.slug)}
+        ctaLabel={isCondo ? "Request a Condo Quote" : undefined}
         body={service.summary}
         eyebrow={service.eyebrow}
         image={service.image}
@@ -58,7 +70,8 @@ export function HomeRenovationPage({
         serviceSlug={service.slug}
         title={guide.title}
         reviewItems={guide.enquiryItems}
-        secondaryAction={project && { href: "#completed-work", label: "See completed work" }}
+        secondaryAction={secondaryAction}
+        featuredProject={featuredProject}
       />
       <nav aria-label="On this page" className="border-b border-[var(--limm-line)] bg-[var(--limm-paper)]">
         <ul className="mx-auto flex max-w-7xl flex-wrap gap-x-7 gap-y-2 px-4 py-4 text-sm font-semibold text-[var(--limm-ink)] sm:px-6 lg:px-8">

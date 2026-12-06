@@ -228,9 +228,9 @@ export const services: Service[] = [
     path: "/condo-renovation",
     eyebrow: "New and resale condominiums",
     summary:
-      "LIMM Works renovates Singapore condos, coordinating hacking, waterproofing, electrical, plumbing, tiling and in-house carpentry around your development’s MCST rules.",
+      "LIMM Works renovates new and resale condos in Singapore. We coordinate site works, built-in carpentry and scheduling around your development’s MCST rules.",
     metaDescription:
-      "Condo renovation in Singapore for new and resale units. Plan kitchens, bathrooms, electrical and in-house carpentry around MCST rules with LIMM Works.",
+      "Condo renovation in Singapore for new and resale units. Request a quote for kitchens, bathrooms, built-ins and site works with LIMM Works.",
     image: projectImages.condo,
     imageAlt: "Completed condo living room with timber feature wall and flush television",
     homeownerGuide: {
@@ -248,12 +248,12 @@ export const services: Service[] = [
         { label: "Bathroom renovation and waterproofing", href: "/bathroom-renovation" },
         { label: "Built-in carpentry and storage", href: "/carpentry-storage" },
       ],
-      updated: "2026-11-18",
+      updated: "2026-12-06",
     },
     focus: [
       "Resale condo renovations covering kitchens, bathrooms, flooring, electrical work and new built-ins.",
       "New condo upgrades such as wardrobes, storage, feature walls and lighting, with a plan for what to keep.",
-      "Hacking, electrical, plumbing and tiling coordinated with in-house teams and our carpentry workshop.",
+      "Hacking, electrical, plumbing and tiling coordinated with built-in carpentry and the rest of your renovation.",
       "Working hours, lift bookings, protection and deliveries planned around your development’s renovation rules.",
     ],
     uniqueSection: {
