@@ -42,24 +42,29 @@ const budgetOptions = [
 ];
 
 function buildMessage(values: FormState) {
+  const details = [
+    ["Name", values.name],
+    ["Contact Number", values.contactNumber],
+    ["Property Type", values.propertyType],
+    ["Property Address / Estate Area", values.address],
+    ["Renovation Type", values.renovationType],
+    ["Estimated Budget", values.budget],
+    ["Preferred Timeline", values.timeline],
+    ["Rough Scope", values.scope],
+  ].filter(([, value]) => value.trim()).map(([label, value]) => `${label}: ${value.trim()}`);
+
   return [
     "Hello LIMM Works, I would like to start an initial project review.",
     "",
-    `Name: ${values.name || "-"}`,
-    `Contact Number: ${values.contactNumber || "-"}`,
-    `Property Type: ${values.propertyType || "-"}`,
-    `Property Address / Estate Area: ${values.address || "-"}`,
-    `Renovation Type: ${values.renovationType || "-"}`,
-    `Estimated Budget: ${values.budget || "-"}`,
-    `Preferred Timeline: ${values.timeline || "-"}`,
-    `Rough Scope: ${values.scope || "-"}`,
+    ...details,
     "",
     "I can send the floor plan and site photos separately for review.",
   ].join("\n");
 }
 
 export function ContactForm({ project }: { project?: string }) {
-  const [values, setValues] = useState<FormState>(() => ({ ...initialState, ...getProjectDefaults(project) }));
+  const projectDefaults = getProjectDefaults(project);
+  const [values, setValues] = useState<FormState>(() => ({ ...initialState, ...projectDefaults }));
   const [phase, setPhase] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [notice, setNotice] = useState("");
   const [copied, setCopied] = useState(false);
@@ -68,7 +73,15 @@ export function ContactForm({ project }: { project?: string }) {
   const saved = phase === "saved";
 
   function updateValue(name: keyof FormState, value: string) {
-    setValues((current) => ({ ...current, [name]: value }));
+    setValues((current) => {
+      const updated = { ...current, [name]: value };
+      if (name === "propertyType" && value !== current.propertyType
+        && projectDefaults?.propertyType === current.propertyType
+        && projectDefaults.renovationType === current.renovationType) {
+        updated.renovationType = "";
+      }
+      return updated;
+    });
     requestId.current = null;
     setCopied(false);
     if (phase === "error") {
@@ -137,7 +150,7 @@ export function ContactForm({ project }: { project?: string }) {
           Tell us about your renovation project.
         </h2>
         <p className="mt-3 text-sm leading-6 text-[var(--limm-muted)]">
-          Share your project details and a contact number so our team can follow up.
+          Leave your contact details and we’ll get in touch about your renovation.
         </p>
       </div>
       <fieldset disabled={saving || saved} className="grid gap-4 disabled:opacity-80 md:grid-cols-2 md:gap-5">
@@ -183,74 +196,77 @@ export function ContactForm({ project }: { project?: string }) {
             <option>Other</option>
           </select>
         </label>
-        <label className="grid gap-2 text-sm font-medium text-[var(--limm-ink)]">
-          Renovation Type
-          <select
-            className={fieldClass}
-            name="renovationType"
-            required
-            onChange={(event) => updateValue("renovationType", event.target.value)}
-            value={values.renovationType}
-          >
-            <option value="">Select renovation type</option>
-            <option>Landed Renovation</option>
-            <option>Landed A&A Works</option>
-            <option>Condo Renovation</option>
-            <option>HDB Renovation</option>
-            <option>Commercial Renovation</option>
-            <option>Kitchen Renovation</option>
-            <option>Bathroom Renovation</option>
-            <option>Carpentry & Storage</option>
-          </select>
-        </label>
-        <label className="grid gap-2 text-sm font-medium text-[var(--limm-ink)] md:col-span-2">
-          Property Address / Estate Area (optional)
-          <input
-            className={fieldClass}
-            name="address"
-            maxLength={150}
-            onChange={(event) => updateValue("address", event.target.value)}
-            value={values.address}
-          />
-        </label>
-        <label className="grid gap-2 text-sm font-medium text-[var(--limm-ink)]">
-          Estimated Budget
-          <select
-            className={fieldClass}
-            name="budget"
-            required
-            onChange={(event) => updateValue("budget", event.target.value)}
-            value={values.budget}
-          >
-            <option value="">Select budget range</option>
-            {budgetOptions.map((option) => (
-              <option key={option}>{option}</option>
-            ))}
-          </select>
-        </label>
-        <label className="grid gap-2 text-sm font-medium text-[var(--limm-ink)]">
-          Preferred Timeline
-          <input
-            className={fieldClass}
-            name="timeline"
-            maxLength={120}
-            placeholder="E.g. after key collection in January"
-            required
-            onChange={(event) => updateValue("timeline", event.target.value)}
-            value={values.timeline}
-          />
-        </label>
-        <label className="grid gap-2 text-sm font-medium text-[var(--limm-ink)] md:col-span-2">
-          Rough Scope
-          <textarea
-            className={`${fieldClass} min-h-32 resize-y`}
-            name="scope"
-            maxLength={1000}
-            required
-            onChange={(event) => updateValue("scope", event.target.value)}
-            value={values.scope}
-          />
-        </label>
+        <details className="rounded-md border border-[var(--limm-line)] md:col-span-2">
+          <summary className="min-h-11 cursor-pointer px-3.5 py-3 text-sm font-medium text-[var(--limm-ink)]">
+            Add project details (optional)
+          </summary>
+          <div className="grid gap-4 border-t border-[var(--limm-line)] p-3.5 md:grid-cols-2">
+            <label className="grid gap-2 text-sm font-medium text-[var(--limm-ink)]">
+              Renovation Type
+              <select
+                className={fieldClass}
+                name="renovationType"
+                onChange={(event) => updateValue("renovationType", event.target.value)}
+                value={values.renovationType}
+              >
+                <option value="">Select renovation type</option>
+                <option>Landed Renovation</option>
+                <option>Landed A&A Works</option>
+                <option>Condo Renovation</option>
+                <option>HDB Renovation</option>
+                <option>Commercial Renovation</option>
+                <option>Kitchen Renovation</option>
+                <option>Bathroom Renovation</option>
+                <option>Carpentry & Storage</option>
+              </select>
+            </label>
+            <label className="grid gap-2 text-sm font-medium text-[var(--limm-ink)]">
+              Property Address / Estate Area
+              <input
+                className={fieldClass}
+                name="address"
+                maxLength={150}
+                onChange={(event) => updateValue("address", event.target.value)}
+                value={values.address}
+              />
+            </label>
+            <label className="grid gap-2 text-sm font-medium text-[var(--limm-ink)]">
+              Estimated Budget
+              <select
+                className={fieldClass}
+                name="budget"
+                onChange={(event) => updateValue("budget", event.target.value)}
+                value={values.budget}
+              >
+                <option value="">Select budget range</option>
+                {budgetOptions.map((option) => (
+                  <option key={option}>{option}</option>
+                ))}
+              </select>
+            </label>
+            <label className="grid gap-2 text-sm font-medium text-[var(--limm-ink)]">
+              Preferred Timeline
+              <input
+                className={fieldClass}
+                name="timeline"
+                maxLength={120}
+                placeholder="E.g. after key collection in January"
+                onChange={(event) => updateValue("timeline", event.target.value)}
+                value={values.timeline}
+              />
+            </label>
+            <label className="grid gap-2 text-sm font-medium text-[var(--limm-ink)] md:col-span-2">
+              Rough Scope
+              <textarea
+                className={`${fieldClass} min-h-32 resize-y`}
+                name="scope"
+                maxLength={1000}
+                onChange={(event) => updateValue("scope", event.target.value)}
+                value={values.scope}
+              />
+            </label>
+          </div>
+        </details>
         <input name="website" type="text" hidden tabIndex={-1} autoComplete="off" />
       </fieldset>
       <p className="mt-5 text-sm leading-6 text-[var(--limm-muted)]">
