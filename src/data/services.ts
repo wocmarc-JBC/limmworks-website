@@ -69,7 +69,7 @@ export const services: Service[] = [
     summary:
       "LIMM Works renovates existing landed homes in Singapore, from ground-floor layouts and wet areas to drainage, waterproofing and built-in carpentry.",
     metaDescription:
-      "Renovate your Singapore landed home with LIMM Works. Get a site review for terrace, semi-detached and bungalow upgrades, with in-house trades and carpentry.",
+      "Renovate your Singapore landed home with LIMM Works. Get a site review for terrace, semi-detached and bungalow upgrades, with coordinated trades and carpentry services.",
     image: projectImages.landed,
     imageAlt: "Completed landed home with adjoining living, dining and kitchen areas",
     homeownerGuide: {
@@ -91,7 +91,7 @@ export const services: Service[] = [
     },
     focus: [
       "Ground-floor layouts, kitchens, bathrooms and storage for terrace houses, semi-detached homes and bungalows.",
-      "Hacking, electrical, plumbing and tiling coordinated with in-house teams and our carpentry workshop.",
+      "Hacking, electrical, plumbing, tiling and custom carpentry coordinated as part of the renovation scope.",
       "Roof and façade repairs, waterproofing and drainage works, with the scope confirmed after a site review.",
       "Site protection and sequencing for occupied homes, narrow access and shared boundaries.",
     ],

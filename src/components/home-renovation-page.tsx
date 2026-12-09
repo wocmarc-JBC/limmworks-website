@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CtaBand } from "@/components/cta-band";
 import { FaqList } from "@/components/faq-list";
 import { JsonLd } from "@/components/json-ld";
+import { MediaFeature } from "@/components/media-feature";
 import { PageHero } from "@/components/page-hero";
 import { projectReviewHref } from "@/lib/website-enquiry";
 import { projectPath, projects } from "@/data/projects";
@@ -73,6 +74,9 @@ export function HomeRenovationPage({
         secondaryAction={secondaryAction}
         featuredProject={featuredProject}
       />
+      {!isCondo && ["landed-renovation", "landed-aa-works"].includes(service.slug) ? (
+        <MediaFeature location={service.slug + "_media_feature"} />
+      ) : null}
       <nav aria-label="On this page" className="border-b border-[var(--limm-line)] bg-[var(--limm-paper)]">
         <ul className="mx-auto flex max-w-7xl flex-wrap gap-x-7 gap-y-2 px-4 py-4 text-sm font-semibold text-[var(--limm-ink)] sm:px-6 lg:px-8">
           <li><a className="hover:underline" href="#scope">Scope</a></li>

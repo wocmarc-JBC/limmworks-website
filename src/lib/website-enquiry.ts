@@ -28,6 +28,19 @@ export function enquiryAttribution(): Record<string, string> {
     const value = query.get(key)?.trim();
     return value && value.length <= 256 ? [[key, value]] : [];
   }));
+  // Preserve explicit campaign tags. Classify only this known publisher when
+  // visitors arrive via its untagged backlink; never store the full referrer URL.
+  if (Object.keys(campaign).length === 0 && document.referrer) {
+    try {
+      const hostname = new URL(document.referrer).hostname.toLowerCase();
+      if (hostname === "handymanreviewed.com" || hostname === "www.handymanreviewed.com") {
+        campaign.utm_source = "handymanreviewed";
+        campaign.utm_medium = "referral";
+      }
+    } catch {
+      // Invalid or restricted referrer: retain the existing attribution behavior.
+    }
+  }
   if (Object.keys(campaign).length > 0) {
     campaign.landing_path = window.location.pathname;
     try {

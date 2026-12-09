@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import { CheckCircle2 } from "lucide-react";
 import { JsonLd } from "@/components/json-ld";
+import { MediaFeature } from "@/components/media-feature";
 import { MotionSection } from "@/components/motion-section";
 import { PageHero } from "@/components/page-hero";
 import { SectionHeader } from "@/components/section-header";
 import { projectImages } from "@/data/assets";
 import { buildMetadata } from "@/lib/seo";
 import { breadcrumbSchema, webPageSchema } from "@/lib/schema";
+
+// Periodic regeneration removes expired media from server-rendered HTML.
+export const revalidate = 3600;
 
 export const metadata: Metadata = buildMetadata({
   title: "About",
@@ -45,13 +49,14 @@ export default function AboutPage() {
         imageAlt="Warm renovation planning interior"
         title="Practical planning. Coordinated renovation works."
       />
+      <MediaFeature location="about_media_feature" />
       <MotionSection className="px-4 py-16 sm:px-6 lg:px-8">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.9fr_1.1fr]">
           <SectionHeader
             className="mx-0"
             eyebrow="Positioning"
             title="Renovation planning and site execution"
-            body="LIMM Works coordinates site preparation, hacking, electrical, plumbing, tiling and custom carpentry through in-house trade teams and its carpentry workshop."
+            body="LIMM Works coordinates site preparation, hacking, electrical, plumbing, tiling and custom carpentry as part of its renovation project scope."
           />
           <div className="grid gap-4 sm:grid-cols-2">
             {values.map((value) => (

@@ -12,6 +12,7 @@ import Link from "next/link";
 import { ButtonLink } from "@/components/button-link";
 import { GalleryCard } from "@/components/gallery-card";
 import { JsonLd } from "@/components/json-ld";
+import { MediaFeature } from "@/components/media-feature";
 import { MotionSection } from "@/components/motion-section";
 import { OwnerNoteCard } from "@/components/owner-note-card";
 import { SectionHeader } from "@/components/section-header";
@@ -24,10 +25,13 @@ import { getWhatsappHref, siteConfig } from "@/data/site";
 import { buildMetadata } from "@/lib/seo";
 import { faqSchema, webPageSchema } from "@/lib/schema";
 
+// Periodic regeneration removes expired media from server-rendered HTML.
+export const revalidate = 3600;
+
 export const metadata: Metadata = buildMetadata({
   title: "Renovation Contractor Singapore | Landed, A&A, Condo & HDB",
   description:
-    "LIMM Works is a Singapore renovation contractor for landed homes, A&A works, condos and HDB flats, with in-house carpentry and trade teams.",
+    "LIMM Works is a Singapore renovation contractor for landed homes, A&A works, condos and HDB flats, with coordinated trade teams and carpentry services.",
   path: "/",
 });
 
@@ -154,8 +158,8 @@ export default function Home() {
               Planned properly. Built with care.
             </p>
             <p className="mt-5 max-w-2xl text-pretty text-base leading-7 text-white/82 md:text-lg">
-              LIMM Works plans and manages residential renovations with in-house
-              carpentry, hacking, electrical, plumbing and tiling teams. Share
+              LIMM Works plans and manages residential renovations, including hacking,
+              electrical, plumbing, tiling and coordinated carpentry works. Share
               your floor plan and site photos to start an initial project review.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -204,6 +208,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <MediaFeature location="home_media_feature" />
 
       <MotionSection className="px-4 py-16 sm:px-6 md:py-20 lg:px-8">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">

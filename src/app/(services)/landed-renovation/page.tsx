@@ -5,6 +5,9 @@ import { buildMetadata } from "@/lib/seo";
 
 const service = getService("landed-renovation")!;
 
+// Periodic regeneration removes expired media from server-rendered HTML.
+export const revalidate = 3600;
+
 export const metadata: Metadata = buildMetadata({
   title: service.homeownerGuide?.title ?? service.title,
   description: service.metaDescription,
