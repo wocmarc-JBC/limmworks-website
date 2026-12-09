@@ -23,13 +23,17 @@ export function HomeRenovationPage({
 }) {
   const project = projects.find((item) => item.servicePath === service.path);
   const isCondo = service.slug === "condo-renovation";
-  const secondaryAction = isCondo
-    ? {
-        href: getWhatsappHref("Hello LIMM Works, I'd like a quote for my condo renovation."),
-        label: "WhatsApp Us",
-        isWhatsApp: true,
-      }
-    : project && { href: "#completed-work", label: "See completed work" };
+  const isLanded = service.slug === "landed-renovation";
+  const reviewHref = projectReviewHref(service.slug);
+  const secondaryAction = isLanded
+    ? { href: reviewHref, label: "Use the enquiry form" }
+    : isCondo
+      ? {
+          href: getWhatsappHref("Hello LIMM Works, I'd like a quote for my condo renovation."),
+          label: "WhatsApp Us",
+          isWhatsApp: true,
+        }
+      : project && { href: "#completed-work", label: "See completed work" };
   const featuredProject = isCondo && project
     ? { href: projectPath(project.slug), title: project.title, image: project.image }
     : undefined;
@@ -61,8 +65,8 @@ export function HomeRenovationPage({
         ],
       }} />
       <PageHero
-        ctaHref={projectReviewHref(service.slug)}
-        ctaLabel={isCondo ? "Request a Condo Quote" : undefined}
+        ctaHref={isLanded ? undefined : reviewHref}
+        ctaLabel={isLanded ? "WhatsApp Us" : isCondo ? "Request a Condo Quote" : undefined}
         body={service.summary}
         eyebrow={service.eyebrow}
         image={service.image}
