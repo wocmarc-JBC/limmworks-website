@@ -4,7 +4,7 @@ import { projectPath, projects } from "@/data/projects";
 import { services } from "@/data/services";
 import { absoluteUrl } from "@/data/site";
 
-const staticRoutes = ["/", "/gallery", "/projects", "/owners-notes", "/about", "/contact", "/privacy-policy"];
+const staticRoutes = ["/", "/gallery", "/projects", "/owners-notes", "/about", "/contact", "/privacy-policy", "/hip-kitchen-renovation"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
