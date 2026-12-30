@@ -18,7 +18,7 @@ export default function PrivacyPolicyPage() {
       <section className="space-y-3">
         <h2 className="text-2xl font-semibold">Information we collect</h2>
         <p>When you send us an enquiry through a Meta lead form, our website, WhatsApp or email, we may receive your name, contact details, property type, scope of work, estimated budget, key collection date or preferred start date. We also receive any plans, photos or other details you choose to share with us.</p>
-        <p>When you visit from an ad, we may record the campaign and click identifiers with your website enquiry to measure how people find us.</p>
+        <p>When you visit from an ad, we may record the campaign and click identifiers with your website enquiry to measure how people find us. If you choose to contact us through WhatsApp from an ad, we may add a project reference to your message to connect the enquiry with that visit. The reference does not contain your contact details or the advertising click identifier. A reference that is not linked to an enquiry expires after seven days. This does not opt you in to marketing messages.</p>
       </section>
 
       <section className="space-y-3">

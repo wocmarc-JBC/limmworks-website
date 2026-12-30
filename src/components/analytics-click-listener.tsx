@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { enquiryAttribution } from "@/lib/website-enquiry";
+import { hasMarketingOptOut, trackedWhatsappPath } from "@/lib/website-whatsapp-link";
 import {
   type AnalyticsEventName,
   type AnalyticsEventParams,
@@ -79,6 +80,23 @@ export function AnalyticsClickListener() {
       }
 
       trackEvent(eventName, getParams(target));
+      if (eventName === "whatsapp_click" && target instanceof HTMLAnchorElement) {
+        const browser = window as Window & { dataLayer?: unknown[] };
+        const consentNavigator = navigator as Navigator & { globalPrivacyControl?: boolean };
+        if (hasMarketingOptOut(browser.dataLayer ?? [], consentNavigator.globalPrivacyControl, navigator.doNotTrack)) return;
+        const original = target.dataset.whatsappOriginalHref || target.href;
+        const tracked = trackedWhatsappPath(original, enquiryAttribution(), window.location.pathname,
+          target.dataset.analyticsLocation || "website_whatsapp", target.dataset.analyticsServiceSlug);
+        if (tracked) {
+          // Preserve the existing link target and native one-click navigation, including mobile.
+          target.dataset.whatsappOriginalHref = original;
+          target.href = tracked;
+          window.setTimeout(() => {
+            target.href = original;
+            delete target.dataset.whatsappOriginalHref;
+          }, 1000);
+        }
+      }
     }
 
     document.addEventListener("click", onClick, { capture: true });
